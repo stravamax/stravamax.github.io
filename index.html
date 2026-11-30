@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building Health Leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one soft column; blurred matcha and berry glows behind a header, pill tabs, rounded cards with gradient bars. */
+:root{
+  --bg:#f0f5e8;
+  --glow1:rgba(185,217,138,.55);
+  --glow2:rgba(240,160,180,.28);
+  --card:#fffffc;
+  --ink:#26372b;
+  --muted:#6a7d6e;
+  --line:#e1eAd7;
+  --soft:#f3f8ec;
+  --matcha:#6f9f4e;
+  --matcha-deep:#456f31;
+  --lime:#c4e08f;
+  --berry:#ee9bb0;
+  --mango:#f5d086;
+  --shadow:0 10px 28px -14px rgba(69,111,49,.35);
+  --display:'Fredoka','Nunito',system-ui,sans-serif;
+  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#131b14; --glow1:rgba(111,159,78,.28); --glow2:rgba(238,155,176,.12);
+    --card:#1b261c; --ink:#e8f0e0; --muted:#9fb3a2; --line:#2b3a2c; --soft:#212e22;
+    --matcha:#8fbf6a; --matcha-deep:#6fa04d; --lime:#a9d174; --berry:#e68aa2; --mango:#e9c577;
+    --shadow:0 10px 28px -14px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131b14; --glow1:rgba(111,159,78,.28); --glow2:rgba(238,155,176,.12);
+  --card:#1b261c; --ink:#e8f0e0; --muted:#9fb3a2; --line:#2b3a2c; --soft:#212e22;
+  --matcha:#8fbf6a; --matcha-deep:#6fa04d; --lime:#a9d174; --berry:#e68aa2; --mango:#e9c577;
+  --shadow:0 10px 28px -14px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:
+    radial-gradient(760px 360px at 8% -4%,var(--glow1),transparent 65%),
+    radial-gradient(640px 340px at 100% 2%,var(--glow2),transparent 65%),
+    var(--bg);
+  color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;
+}
+.wrap{max-width:860px;margin:0 auto;padding:34px 16px 64px;display:flex;flex-direction:column;gap:22px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--matcha);outline-offset:3px}
+
+header{display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:12px}
+.leaf{width:40px;height:40px;flex:0 0 auto}
+.leaf .a{fill:var(--matcha)}
+.leaf .b{fill:none;stroke:var(--card);stroke-width:1.6;stroke-linecap:round}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(30px,7vw,44px);line-height:1.05;margin:0;color:var(--matcha-deep);text-wrap:balance}
+.range{color:var(--muted);margin:0 0 0 52px;font-weight:500}
+
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:700;color:var(--muted);transition:background .2s,color .2s}
+.seg button[aria-pressed="true"]{background:var(--matcha-deep);color:#fff}
+.load{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 18px;font-weight:700;color:var(--matcha-deep);box-shadow:var(--shadow);transition:transform .2s}
+.load:hover{transform:translateY(-1px)}
+#file{display:none}
+
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.tot{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow)}
+.tot b{font-family:var(--display);font-size:32px;line-height:1.1;font-weight:600;color:var(--matcha-deep);font-variant-numeric:tabular-nums}
+.tot:nth-child(2) b{color:#c2587a}
+.tot:nth-child(3) b{color:#a7791a}
+.tot span{color:var(--muted);font-size:14px;font-weight:600}
+:root[data-theme="dark"] .tot:nth-child(2) b{color:var(--berry)}
+:root[data-theme="dark"] .tot:nth-child(3) b{color:var(--mango)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .tot:nth-child(2) b{color:var(--berry)}
+  :root:not([data-theme="light"]) .tot:nth-child(3) b{color:var(--mango)}
+}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 18px;font-weight:700;color:var(--muted);box-shadow:var(--shadow);transition:background .2s,color .2s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-pressed="true"]{background:var(--matcha-deep);border-color:var(--matcha-deep);color:#fff}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:16px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+.chips button{border:1px solid transparent;background:transparent;border-radius:999px;padding:6px 14px;color:var(--muted);font-weight:700;font-size:15px}
+.chips button:hover{color:var(--ink)}
+.chips button[aria-pressed="true"]{background:var(--card);border-color:var(--line);color:var(--matcha-deep);box-shadow:0 2px 8px -4px rgba(69,111,49,.4)}
+
+ol.board{list-style:none;margin:0;padding:6px 0}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 20px}
+.row+.row{border-top:1px dashed var(--line)}
+.rk{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:600;font-size:22px;color:var(--muted);background:var(--soft);font-variant-numeric:tabular-nums}
+.row.p1 .rk{background:var(--matcha-deep);color:#fff}
+.row.p2 .rk{background:var(--berry);color:#3a1d27}
+.row.p3 .rk{background:var(--mango);color:#3d2f0c}
+.who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.who b{font-family:var(--display);font-weight:500;font-size:19px;overflow-wrap:anywhere}
+.sub{color:var(--muted);font-size:14px;font-weight:500}
+.bar{height:10px;background:var(--soft);border-radius:999px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--lime),var(--matcha))}
+.row.p2 .bar i{background:linear-gradient(90deg,#f8c3d0,var(--berry))}
+.row.p3 .bar i{background:linear-gradient(90deg,#fbe7b6,var(--mango))}
+.val{font-family:var(--display);font-weight:600;font-size:26px;line-height:1;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--matcha-deep)}
+.empty{padding:34px 22px;color:var(--muted);text-align:center}
+.empty b{display:block;font-family:var(--display);font-weight:500;color:var(--ink);font-size:20px;margin-bottom:4px}
+
+.notes{color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:8px;padding:0 6px}
+.notes p{margin:0}
+#status{margin:0;color:var(--muted);font-size:14px;font-weight:600}
+#status.err{color:#b3365a}
+
+@media (max-width:480px){
+  .row{grid-template-columns:44px minmax(0,1fr) auto;gap:10px;padding:14px}
+  .rk{width:38px;height:38px;font-size:19px}
+  .val{font-size:22px}
+  .range{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg class="leaf" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M20 3C10 3 3.5 8.5 3.5 15c0 3.2 2.3 5.5 5.5 5.5C16 20.5 21 13 20 3z"/><path class="b" d="M4.5 20.5C7 14 11 10.5 16 8"/></svg>
+      <h1>Building Health Leaderboard</h1>
+    </div>
+    <p class="range" id="range"></p>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Time period" id="periods">
+      <button type="button" data-days="7" aria-pressed="false">7 days</button>
+      <button type="button" data-days="30" aria-pressed="false">30 days</button>
+      <button type="button" data-days="0" aria-pressed="true">All time</button>
+    </div>
+    <label class="load" for="file" tabindex="0" id="loadlabel">Load a new Strava CSV</label>
+    <input type="file" id="file" accept=".csv,text/csv">
+  </div>
+  <p id="status" role="status"></p>
+
+  <section class="totals" id="totals" aria-label="Club totals"></section>
+
+  <nav class="tabs" id="tabs" aria-label="Activity"></nav>
+
+  <section class="panel">
+    <div class="chips" id="chips" role="group" aria-label="Ranking"></div>
+    <ol class="board" id="board"></ol>
+  </section>
+
+  <section class="notes">
+    <p><b>Overall points:</b> 1 per mile run, 0.5 per mile walked or hiked, 0.25 per mile ridden, and 1 per 10 minutes of anything else, including lifting.</p>
+    <p>Pace boards need at least 3 miles in the period. Fastest run counts single runs of 1 mile or more. Interval workouts that Strava logs without a type count as runs. Names show first name and last initial.</p>
+    <p>Strava records lifting as time only, so the weightlifting board ranks hours and sessions.</p>
+  </section>
+</div>
+
+<script type="text/plain" id="seed">Type,Name,Date,Distance,Pace,Unit,Duration
+Run,Caden K.,2026-11-29,0.00,18:05:29,mi,00:00:09
+Ride,Matthew F.,2026-11-29,7.45,,mi,00:25:00
+Run,Matthew F.,2026-11-28,1.03,10:00,mi,00:10:18
+Run,Matthew F.,2026-11-28,5.22,7:46,mi,00:40:34
+Run,Matthew F.,2026-11-27,3.03,10:07,mi,00:30:39
+Run,Noah M.,2026-11-27,5.31,7:41,mi,00:40:49
+Run,Noah M.,2026-11-26,3.24,9:36,mi,00:31:11
+Run,Matthew F.,2026-11-26,3.12,6:11,mi,00:19:21
+Run,Matthew F.,2026-11-25,1.27,11:14,mi,00:14:16
+Run,Noah M.,2026-11-24,8.57,8:31,mi,01:13:00
+Run,Matthew F.,2026-11-24,4.01,8:09,mi,00:32:47
+unknown,Noah M.,2026-11-23,3.15,5:24,mi,00:17:04
+unknown,Matthew F.,2026-11-23,2.96,5:14,mi,00:15:31
+Run,Noah M.,2026-11-23,1.18,6:53,mi,00:08:09
+Run,Matthew F.,2026-11-23,0.40,7:04,mi,00:02:53
+Run,Matthew F.,2026-11-22,7.00,9:32,mi,01:06:00
+Walk,Noah M.,2026-11-21,5.19,,mi,02:01:00
+Walk,Noah M.,2026-11-21,10.18,,mi,03:21:00
+Walk,Noah M.,2026-11-21,1.04,,mi,00:27:39
+Walk,Noah M.,2026-11-21,2.54,,mi,01:10:00
+Run,Matthew F.,2026-11-21,4.43,8:03,mi,00:35:41
+Run,Matthew F.,2026-11-21,3.07,7:45,mi,00:23:50
+unknown,Matthew F.,2026-11-20,1.43,5:44,mi,00:08:14
+unknown,Noah M.,2026-11-20,1.56,5:37,mi,00:08:49
+Run,Matthew F.,2026-11-20,0.50,8:13,mi,00:04:07
+Run,Matthew F.,2026-11-19,1.49,8:24,mi,00:12:32
+Run,Noah M.,2026-11-18,5.32,8:00,mi,00:42:35
+unknown,Matthew F.,2026-11-17,0.87,5:41,mi,00:05:00
+unknown,Noah M.,2026-11-17,1.57,5:33,mi,00:08:44
+Run,Matthew F.,2026-11-17,0.24,5:36,mi,00:01:21
+Run,Matthew F.,2026-11-17,0.24,7:58,mi,00:01:55
+Run,Matthew F.,2026-11-13,2.00,9:20,mi,00:18:40
+Run,Matthew F.,2026-11-13,0.68,4:18,mi,00:02:56
+Run,Matthew F.,2026-11-13,0.29,6:16,mi,00:01:49
+Run,Matthew F.,2026-11-12,5.06,7:58,mi,00:40:23
+Run,Matthew F.,2026-11-12,0.69,7:20,mi,00:05:05
+Run,Noah M.,2026-11-12,3.57,7:26,mi,00:26:34
+Run,Matthew F.,2026-11-12,0.93,7:41,mi,00:07:10
+Run,Noah M.,2026-11-10,1.80,6:06,mi,00:11:01
+Run,Matthew F.,2026-11-10,1.59,5:27,mi,00:08:41
+Ride,Matthew F.,2026-11-08,7.12,,mi,00:45:57
+Run,Matthew F.,2026-11-07,2.06,7:51,mi,00:16:10
+Run,Matthew F.,2026-11-07,1.92,7:53,mi,00:15:11</script>
+
+<script>
+/*CORE*/
+const DAY=864e5;
+
+function parseCSV(text){
+  text=text.replace(/^﻿/,'');
+  const rows=[];let row=[],f='',q=false,i=0,wasQuoted=false;
+  const endField=()=>{row.push(wasQuoted?f:f.trim());f='';wasQuoted=false;};
+  while(i<text.length){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){f+='"';i+=2;continue;} q=false;i++;continue; }
+      f+=c;i++;continue;
+    }
+    if(c==='"'&&f.trim()===''){q=true;wasQuoted=true;f='';i++;continue;}
+    if(c===','){endField();i++;continue;}
+    if(c==='\r'){i++;continue;}
+    if(c==='\n'){endField();if(row.some(x=>x!==''))rows.push(row);row=[];i++;continue;}
+    f+=c;i++;
+  }
+  if(f!==''||row.length){endField();if(row.some(x=>x!==''))rows.push(row);}
+  return rows;
+}
+
+function dayNum(iso){
+  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');
+  return m?Math.floor(Date.UTC(+m[1],+m[2]-1,+m[3])/DAY):null;
+}
+function toSecs(s){
+  if(!s)return 0;
+  const p=s.split(':').map(Number);
+  if(p.some(isNaN))return 0;
+  return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0];
+}
+const TYPE_MAP={run:'Run',trailrun:'Run',virtualrun:'Run',ride:'Ride',virtualride:'Ride',ebikeride:'Ride',
+  mountainbikeride:'Ride',gravelride:'Ride',walk:'Walk',hike:'Hike',weighttraining:'Lifting',lifting:'Lifting',weightlifting:'Lifting'};
+function normType(raw,dist,hasPace){
+  const k=(raw||'').toLowerCase().replace(/[^a-z]/g,'');
+  if(TYPE_MAP[k])return TYPE_MAP[k];
+  if(k===''||k==='unknown')return (hasPace&&dist>0)?'Run':'Other';
+  return raw.replace(/([a-z])([A-Z])/g,'$1 $2');
+}
+function shortNames(map){ // id -> full name
+  const out={},seen={};
+  for(const id in map){
+    const parts=map[id].trim().split(/\s+/);
+    const s=parts.length>1?parts[0]+' '+parts[parts.length-1][0].toUpperCase()+'.':parts[0];
+    out[id]=s;seen[s]=(seen[s]||0)+1;
+  }
+  for(const id in out){ if(seen[out[id]]>1)out[id]=map[id]; }
+  return out;
+}
+function buildActs(text){
+  const rows=parseCSV(text);
+  if(rows.length<2)throw new Error('That file has no activity rows.');
+  const head=rows[0].map(h=>h.trim().toLowerCase());
+  const ix=n=>head.indexOf(n);
+  const I={ath:ix('athlete'),type:ix('type'),name:ix('name'),date:ix('date'),dist:ix('distance'),pace:ix('pace'),unit:ix('unit'),dur:ix('duration')};
+  const missing=['name','date','dist','dur'].filter(k=>I[k]<0).map(k=>({name:'Name',date:'Date',dist:'Distance',dur:'Duration'}[k]));
+  if(missing.length)throw new Error('This CSV is missing the '+missing.join(', ')+' column'+(missing.length>1?'s':'')+'. Use the club report export from Strava.');
+  const names={},acts=[];
+  for(let r=1;r<rows.length;r++){
+    const x=rows[r];
+    const day=dayNum(x[I.date]);
+    const full=(x[I.name]||'').trim();
+    if(day===null||!full)continue;
+    const id=I.ath>=0&&x[I.ath]?x[I.ath].split('/').pop():full;
+    names[id]=full;
+    let dist=parseFloat(x[I.dist])||0;
+    const unit=(I.unit>=0?x[I.unit]:'mi').toLowerCase();
+    if(unit==='km')dist*=0.621371;
+    const secs=toSecs(x[I.dur]);
+    if(dist<0.1&&secs<120)continue; // accidental GPS blips
+    acts.push({id,day,dist,secs,type:normType(x[I.type],dist,I.pace>=0&&!!x[I.pace])});
+  }
+  const sn=shortNames(names);
+  acts.forEach(a=>{a.who=sn[a.id];});
+  return acts;
+}
+
+function points(a){
+  switch(a.type){
+    case 'Run':return a.dist;
+    case 'Ride':return a.dist*0.25;
+    case 'Walk':case 'Hike':return a.dist*0.5;
+    default:return a.secs/600;
+  }
+}
+function agg(list){
+  const s={n:list.length,miles:0,secs:0,points:0,longest:0,longestSecs:0,fastest:null,topSpeed:null,daySet:new Set()};
+  for(const a of list){
+    s.miles+=a.dist;s.secs+=a.secs;s.points+=points(a);s.daySet.add(a.day);
+    if(a.dist>s.longest)s.longest=a.dist;
+    if(a.secs>s.longestSecs)s.longestSecs=a.secs;
+    if(a.dist>=1&&a.secs>0){const p=a.secs/a.dist;if(!s.fastest||p<s.fastest.pace)s.fastest={pace:p,dist:a.dist};}
+    if(a.type==='Ride'&&a.dist>=3&&a.secs>0){const v=a.dist/(a.secs/3600);if(v>(s.topSpeed||0))s.topSpeed=v;}
+  }
+  s.days=s.daySet.size;
+  return s;
+}
+
+const fmtMi=v=>v.toFixed(1)+' mi';
+function fmtPace(sec){const t=Math.round(sec);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' /mi';}
+function fmtDur(sec){const t=Math.round(sec/60),h=Math.floor(t/60),m=t%60;return h?h+'h '+String(m).padStart(2,'0')+'m':m+'m';}
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+function metricsFor(cat,hasDist){
+  const cnt=w=>({id:'count',label:'Most '+w+'s',val:s=>s.n||null,fmt:v=>plural(v,w),sub:s=>fmtDur(s.secs)+' total'});
+  const days={id:'days',label:'Active days',val:s=>s.days||null,fmt:v=>plural(v,'day'),sub:s=>plural(s.n,'activity').replace('activitys','activities')};
+  if(cat==='overall')return [
+    {id:'pts',label:'Points',val:s=>s.points||null,fmt:v=>v.toFixed(1)+' pts',sub:s=>plural(s.n,'activity').replace('activitys','activities')+' · '+fmtMi(s.miles)+' · '+fmtDur(s.secs)},
+    {id:'time',label:'Active time',val:s=>s.secs||null,fmt:fmtDur,sub:s=>plural(s.n,'activity').replace('activitys','activities')},
+    days];
+  if(cat==='Run')return [
+    {id:'miles',label:'Distance',val:s=>s.miles||null,fmt:fmtMi,sub:s=>plural(s.n,'run')+' · '+fmtDur(s.secs)},
+    {id:'avg',label:'Average pace',asc:true,val:s=>s.miles>=3?s.secs/s.miles:null,fmt:fmtPace,sub:s=>'over '+fmtMi(s.miles)},
+    {id:'fast',label:'Fastest run',asc:true,val:s=>s.fastest?s.fastest.pace:null,fmt:fmtPace,sub:s=>s.fastest.dist.toFixed(2)+' mi effort'},
+    {id:'long',label:'Longest run',val:s=>s.longest||null,fmt:fmtMi,sub:s=>plural(s.n,'run')},
+    cnt('run'),days];
+  if(cat==='Ride')return [
+    {id:'miles',label:'Distance',val:s=>s.miles||null,fmt:fmtMi,sub:s=>plural(s.n,'ride')+' · '+fmtDur(s.secs)},
+    {id:'speed',label:'Fastest ride',val:s=>s.topSpeed,fmt:v=>v.toFixed(1)+' mph',sub:s=>'best ride of 3+ mi'},
+    {id:'long',label:'Longest ride',val:s=>s.longest||null,fmt:fmtMi,sub:s=>plural(s.n,'ride')},
+    cnt('ride'),days];
+  if(cat==='Walk'||cat==='Hike'){const w=cat.toLowerCase();return [
+    {id:'miles',label:'Distance',val:s=>s.miles||null,fmt:fmtMi,sub:s=>plural(s.n,w)+' · '+fmtDur(s.secs)},
+    {id:'time',label:'Time',val:s=>s.secs||null,fmt:fmtDur,sub:s=>fmtMi(s.miles)},
+    {id:'long',label:'Longest '+w,val:s=>s.longest||null,fmt:fmtMi,sub:s=>plural(s.n,w)},
+    cnt(w),days];}
+  const w=cat==='Lifting'?'session':'activity';
+  const set=[
+    {id:'time',label:'Time',val:s=>s.secs||null,fmt:fmtDur,sub:s=>plural(s.n,w).replace('activitys','activities')},
+    {id:'count',label:'Most sessions',val:s=>s.n||null,fmt:v=>plural(v,'session'),sub:s=>fmtDur(s.secs)+' total'},
+    days,
+    {id:'longs',label:'Longest session',val:s=>s.longestSecs||null,fmt:fmtDur,sub:s=>plural(s.n,'session')}];
+  if(hasDist)set.unshift({id:'miles',label:'Distance',val:s=>s.miles||null,fmt:fmtMi,sub:s=>fmtDur(s.secs)});
+  return set;
+}
+
+function windowActs(acts,asof,days){
+  if(!days)return acts;
+  const start=asof-days+1;
+  return acts.filter(a=>a.day>=start&&a.day<=asof);
+}
+function buildBoard(acts,cat,metric){
+  const list=cat==='overall'?acts:acts.filter(a=>a.type===cat);
+  const by={};
+  for(const a of list)(by[a.who]=by[a.who]||[]).push(a);
+  let rows=[];
+  for(const who in by){
+    const s=agg(by[who]);
+    const v=metric.val(s);
+    if(v===null||v===undefined||!(v>0))continue;
+    rows.push({who,v,text:metric.fmt(v),sub:metric.sub(s)});
+  }
+  rows.sort((a,b)=>metric.asc?a.v-b.v:b.v-a.v);
+  const best=rows.length?rows[0].v:1;
+  let rank=0;
+  rows.forEach((r,i)=>{
+    if(i===0||r.text!==rows[i-1].text)rank=i+1;
+    r.rank=rank;
+    r.frac=metric.asc?best/r.v:r.v/best;
+  });
+  return rows;
+}
+/*ENDCORE*/
+
+/* ---------- UI ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BASE=[['overall','Overall'],['Run','Running'],['Ride','Cycling'],['Walk','Walking'],['Lifting','Weightlifting']];
+const state={acts:[],asof:0,first:0,cat:'overall',metric:'pts',days:0};
+
+function fmtDay(d){return new Date(d*DAY).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});}
+
+function load(text,label){
+  const acts=buildActs(text);
+  if(!acts.length)throw new Error('No activities found in that file.');
+  state.acts=acts;
+  state.asof=Math.max(...acts.map(a=>a.day));
+  state.first=Math.min(...acts.map(a=>a.day));
+  const types=new Set(acts.map(a=>a.type));
+  if(state.cat!=='overall'&&!types.has(state.cat)&&!BASE.some(b=>b[0]===state.cat)){state.cat='overall';}
+  const who=new Set(acts.map(a=>a.who)).size;
+  $('#status').className='';
+  $('#status').textContent='Showing '+label+': '+plural(acts.length,'activity').replace('activitys','activities')+' from '+plural(who,'athlete')+'.';
+  render();
+}
+
+function render(){
+  const {acts,asof,first,days}=state;
+  const inWin=windowActs(acts,asof,days);
+  const start=days?Math.max(first,asof-days+1):first;
+  $('#range').textContent='Strava club activity, '+fmtDay(start)+' to '+fmtDay(asof)+', '+new Date(asof*DAY).getUTCFullYear();
+
+  document.querySelectorAll('#periods button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.days===days)));
+
+  const dist=inWin.reduce((t,a)=>t+a.dist,0),secs=inWin.reduce((t,a)=>t+a.secs,0);
+  const athletes=new Set(inWin.map(a=>a.who)).size;
+  $('#totals').innerHTML=[
+    [athletes,'active athletes'],[dist.toFixed(1),'miles logged'],[fmtDur(secs),'time moving'],[inWin.length,'activities']
+  ].map(t=>'<div class="tot"><b>'+esc(t[0])+'</b><span>'+t[1]+'</span></div>').join('');
+
+  const others=[...new Set(acts.map(a=>a.type))].filter(t=>!BASE.some(b=>b[0]===t)&&t!=='Other').sort();
+  const cats=BASE.concat(others.map(t=>[t,t]));
+  $('#tabs').innerHTML=cats.map(c=>'<button type="button" data-cat="'+esc(c[0])+'" aria-pressed="'+(c[0]===state.cat)+'">'+esc(c[1])+'</button>').join('');
+
+  const hasDist=state.cat!=='overall'&&acts.some(a=>a.type===state.cat&&a.dist>0);
+  const metrics=metricsFor(state.cat,hasDist);
+  if(!metrics.some(m=>m.id===state.metric))state.metric=metrics[0].id;
+  const metric=metrics.find(m=>m.id===state.metric);
+  $('#chips').innerHTML=metrics.map(m=>'<button type="button" data-metric="'+m.id+'" aria-pressed="'+(m.id===state.metric)+'">'+esc(m.label)+'</button>').join('');
+
+  const rows=buildBoard(inWin,state.cat,metric);
+  const board=$('#board');
+  if(!rows.length){
+    const lift=state.cat==='Lifting';
+    board.innerHTML='<li class="empty"><b>'+(lift?'No weightlifting logged yet':'Nothing to rank yet')+'</b>'+
+      (lift?'Strava weight training sessions show up here as soon as they appear in the CSV.':'No one has a qualifying result for this ranking in the selected period.')+'</li>';
+    return;
+  }
+  board.innerHTML=rows.map(r=>
+    '<li class="row'+(r.rank<=3?' p'+r.rank:'')+'"><span class="rk">'+r.rank+'</span>'+
+    '<div class="who"><b>'+esc(r.who)+'</b><span class="sub">'+esc(r.sub)+'</span>'+
+    '<div class="bar"><i style="width:'+Math.max(3,Math.round(r.frac*100))+'%"></i></div></div>'+
+    '<span class="val">'+esc(r.text)+'</span></li>').join('');
+}
+
+$('#periods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.days=+b.dataset.days;render();});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.cat=b.dataset.cat;state.metric='';render();});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.metric=b.dataset.metric;render();});
+
+async function fromFile(f){
+  if(!f)return;
+  try{load(await f.text(),f.name);}
+  catch(err){$('#status').className='err';$('#status').textContent=err.message;}
+}
+$('#file').addEventListener('change',e=>{fromFile(e.target.files[0]);e.target.value='';});
+$('#loadlabel').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click();}});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();fromFile(e.dataTransfer.files[0]);});
+
+try{load(document.getElementById('seed').textContent,'the club export');}
+catch(err){$('#status').className='err';$('#status').textContent=err.message;}
+</script>
+</body>
+</html>
