@@ -6,158 +6,150 @@
 <title>Building Health Leaderboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: one soft column on a flat pale-blue ground, pill tabs, rounded cards with solid bars. */
+/* Layout idea: cream header, yellow scrolling leader banner, then a dotted field of thick-bordered cards with hard offset shadows. */
 :root{
-  --bg:#eef4fb;
-      --card:#ffffff;
-  --ink:#1b2b3f;
-  --muted:#62758b;
-  --line:#dbe6f2;
-  --soft:#f1f6fc;
-  --blue:#4f8fdc;
-  --blue-deep:#2d68b4;
-  --blue-soft:#b9d4f5;
-  --periwinkle:#a9b9f2;
-  --aqua:#9adbd6;
-  --shadow:0 10px 28px -14px rgba(40,90,160,.3);
-  --display:'Fredoka','Nunito',system-ui,sans-serif;
-  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --paper:#faf8f2;
+  --ink:#111111;
+  --muted:#66665f;
+  --card:#ffffff;
+  --yellow:#f6b93b;
+  --pink:#f5cfe3;
+  --hot:#ec4899;
+  --sky:#8ec5f5;
+  --sky-soft:#e4f0fd;
+  --font:'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',sans-serif;
   color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0f1722;
-    --card:#172232; --ink:#e6eef9; --muted:#9fb1c6; --line:#263548; --soft:#1c2a3c;
-    --blue:#6ea8f0; --blue-deep:#3d7bd0; --blue-soft:#2c4468; --periwinkle:#93a8f0; --aqua:#6fcfca;
-    --shadow:0 10px 28px -14px rgba(0,0,0,.6);
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0f1722;
-  --card:#172232; --ink:#e6eef9; --muted:#9fb1c6; --line:#263548; --soft:#1c2a3c;
-  --blue:#6ea8f0; --blue-deep:#3d7bd0; --blue-soft:#2c4468; --periwinkle:#93a8f0; --aqua:#6fcfca;
-  --shadow:0 10px 28px -14px rgba(0,0,0,.6);
-  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{
-  background:var(--bg);
-  color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;
-}
-.wrap{max-width:860px;margin:0 auto;padding:34px 16px 64px;display:flex;flex-direction:column;gap:22px}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.4;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-header{display:flex;flex-direction:column;gap:6px}
-.brand{display:flex;align-items:center;gap:12px}
-.leaf{width:40px;height:40px;flex:0 0 auto}
-.leaf .a{fill:var(--blue)}
-.leaf .b{fill:none;stroke:var(--card);stroke-width:1.6;stroke-linecap:round}
-h1{font-family:var(--display);font-weight:600;font-size:clamp(30px,7vw,44px);line-height:1.05;margin:0;color:var(--blue-deep);text-wrap:balance}
-.range{color:var(--muted);margin:0 0 0 52px;font-weight:500}
+.top{background:var(--paper);padding:26px 16px 30px}
+.top-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:20px 40px}
+.logo{display:flex;align-items:center;gap:14px}
+.logo svg{width:68px;height:68px;flex:0 0 auto}
+h1{margin:0;line-height:.95;display:flex;flex-direction:column}
+.wm{font-weight:800;font-size:clamp(34px,5vw,50px);letter-spacing:-.04em;text-decoration:underline wavy var(--hot) 3px;text-underline-offset:7px;text-decoration-skip-ink:none}
+.lb{font-weight:600;font-size:16px;letter-spacing:.24em;text-transform:uppercase;margin-top:12px}
+.nav{display:flex;flex-wrap:wrap;gap:6px}
+.nav button{background:none;border:3px solid transparent;padding:6px 14px;font-weight:700;font-size:18px}
+.nav button:hover{background:var(--sky-soft)}
+.nav button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.find{margin-left:auto;display:flex;flex:0 1 440px;min-width:min(100%,300px);border:4px solid var(--ink);background:#fff;box-shadow:8px 8px 0 var(--sky);margin-bottom:8px}
+.find:focus-within{box-shadow:8px 8px 0 var(--hot)}
+.find input{flex:1;min-width:0;border:0;padding:15px 18px;font-size:19px;background:#fff;outline:none}
+.find input::placeholder{color:#8a8a82}
+.find button{background:var(--ink);border:0;width:64px;display:grid;place-items:center}
+.find button svg{width:24px;height:24px}
 
-.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line)}
-.seg button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:700;color:var(--muted);transition:background .2s,color .2s}
-.seg button[aria-pressed="true"]{background:var(--blue-deep);color:#fff}
-.load{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 18px;font-weight:700;color:var(--blue-deep);box-shadow:var(--shadow);transition:transform .2s}
-.load:hover{transform:translateY(-1px)}
+.banner{background:var(--yellow);border-top:4px solid var(--ink);border-bottom:4px solid var(--ink);overflow:hidden;padding:16px 0}
+.track{display:flex;width:max-content;animation:slide var(--dur,60s) linear infinite}
+.banner:hover .track{animation-play-state:paused}
+.grp{display:flex;flex:0 0 auto}
+.it{display:inline-flex;align-items:center;gap:16px;margin-right:52px;white-space:nowrap;font-weight:800;font-size:clamp(17px,2.4vw,28px);letter-spacing:.14em;text-transform:uppercase;color:#2b1f06}
+.st{width:30px;height:30px;fill:var(--ink);flex:0 0 auto}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+.page{background-color:var(--paper);background-image:radial-gradient(circle,#f3c777 1.6px,transparent 2px);background-size:26px 26px;padding:30px 16px 80px;overflow-x:clip}
+.page-in{max-width:1240px;margin:0 auto}
+.meta{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;margin-bottom:34px;color:var(--muted);font-size:18px}
+.meta-r{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:15px}
+#status.err{color:#b3123f;font-weight:700}
+.loadbtn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--ink);cursor:pointer}
+.loadbtn svg{width:22px;height:22px}
 #file{display:none}
 
-.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
-.tot{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow)}
-.tot b{font-family:var(--display);font-size:32px;line-height:1.1;font-weight:600;color:var(--blue-deep);font-variant-numeric:tabular-nums}
-.tot:nth-child(2) b{color:#5563d6}
-.tot:nth-child(3) b{color:#13808a}
-.tot span{color:var(--muted);font-size:14px;font-weight:600}
-:root[data-theme="dark"] .tot:nth-child(2) b{color:var(--periwinkle)}
-:root[data-theme="dark"] .tot:nth-child(3) b{color:var(--aqua)}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .tot:nth-child(2) b{color:var(--periwinkle)}
-  :root:not([data-theme="light"]) .tot:nth-child(3) b{color:var(--aqua)}
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:38px 34px;align-items:start}
+.card{background:var(--card);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:24px 22px 16px;transition:transform .2s,box-shadow .2s}
+.card:nth-child(odd){transform:rotate(-.4deg)}
+.card:nth-child(even){transform:rotate(.35deg)}
+.card:hover{transform:translate(-2px,-2px) rotate(0);box-shadow:11px 11px 0 var(--ink)}
+.card.sh-sky{box-shadow:8px 8px 0 var(--sky)}
+.card.sh-sky:hover{box-shadow:11px 11px 0 var(--sky)}
+.card.sh-hot{box-shadow:8px 8px 0 var(--hot)}
+.card.sh-hot:hover{box-shadow:11px 11px 0 var(--hot)}
+.card.pink{background:var(--pink)}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.card h2{margin:0;font-size:29px;line-height:1.05;letter-spacing:-.03em;font-weight:800}
+.badge{background:var(--ink);color:#fff;font-weight:700;font-size:17px;min-width:38px;height:38px;padding:0 10px;display:grid;place-items:center;flex:0 0 auto}
+.quote{margin:8px 0 16px;font-style:italic;color:var(--muted);font-size:16px}
+.card.pink .quote{color:#5b4350}
+ol{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:30px 38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 8px}
+.row:hover{background:var(--sky-soft)}
+.row.r1{background:#fff3c9}
+.row.hit{background:#ffe066;outline:2px solid var(--ink)}
+.n{color:var(--muted);font-weight:600;font-size:15px;text-align:right}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;border:2px solid var(--ink)}
+.nm{display:flex;flex-direction:column;min-width:0}
+.nm b{font-weight:700;font-size:18px;line-height:1.15;overflow-wrap:anywhere}
+.nm small{color:var(--muted);font-size:13px}
+.vl{font-weight:800;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.more{display:block;width:100%;margin-top:10px;padding:12px 0 6px;background:none;border:0;border-top:2px dashed #b9b9b0;color:var(--muted);font-weight:600;font-size:17px}
+.more:hover{color:var(--ink)}
+.none{margin:0 0 8px;border:2px dashed #b9b9b0;padding:16px;color:var(--muted);font-size:15px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px;margin:6px 0 10px}
+.stats b{display:block;font-size:42px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.stats span{font-size:15px;color:#5b4350}
 
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
-.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 18px;font-weight:700;color:var(--muted);box-shadow:var(--shadow);transition:background .2s,color .2s}
-.tabs button:hover{color:var(--ink)}
-.tabs button[aria-pressed="true"]{background:var(--blue-deep);border-color:var(--blue-deep);color:#fff}
-
-.panel{background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:16px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
-.chips button{border:1px solid transparent;background:transparent;border-radius:999px;padding:6px 14px;color:var(--muted);font-weight:700;font-size:15px}
-.chips button:hover{color:var(--ink)}
-.chips button[aria-pressed="true"]{background:var(--card);border-color:var(--line);color:var(--blue-deep);box-shadow:0 2px 8px -4px rgba(40,90,160,.35)}
-
-ol.board{list-style:none;margin:0;padding:6px 0}
-.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 20px}
-.row+.row{border-top:1px dashed var(--line)}
-.rk{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:600;font-size:22px;color:var(--muted);background:var(--soft);font-variant-numeric:tabular-nums}
-.row.p1 .rk{background:var(--blue-deep);color:#fff}
-.row.p2 .rk{background:var(--periwinkle);color:#1b2650}
-.row.p3 .rk{background:var(--aqua);color:#0c3a3a}
-.who{display:flex;flex-direction:column;gap:2px;min-width:0}
-.who b{font-family:var(--display);font-weight:500;font-size:19px;overflow-wrap:anywhere}
-.sub{color:var(--muted);font-size:14px;font-weight:500}
-.bar{height:10px;background:var(--soft);border-radius:999px;margin-top:8px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:999px;background:var(--blue)}
-.row.p2 .bar i{background:var(--periwinkle)}
-.row.p3 .bar i{background:var(--aqua)}
-.val{font-family:var(--display);font-weight:600;font-size:26px;line-height:1;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--blue-deep)}
-.empty{padding:34px 22px;color:var(--muted);text-align:center}
-.empty b{display:block;font-family:var(--display);font-weight:500;color:var(--ink);font-size:20px;margin-bottom:4px}
-
-.notes{color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:8px;padding:0 6px}
+.notes{margin-top:48px;max-width:74ch;color:var(--muted);font-size:15px;display:grid;gap:8px}
 .notes p{margin:0}
-#status{margin:0;color:var(--muted);font-size:14px;font-weight:600}
-#status.err{color:#b3365a}
 
-@media (max-width:480px){
-  .row{grid-template-columns:44px minmax(0,1fr) auto;gap:10px;padding:14px}
-  .rk{width:38px;height:38px;font-size:19px}
-  .val{font-size:22px}
-  .range{margin-left:0}
+@media (max-width:640px){
+  .find{flex-basis:100%;margin-left:0}
+  .grid{grid-template-columns:1fr;gap:32px}
+  .card{padding:20px 16px 12px}
+  .row{grid-template-columns:26px 36px minmax(0,1fr) auto;gap:8px;padding:8px 4px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){
+  .track{animation:none}
+  .banner{overflow-x:auto}
+  .card,.card:hover{transition:none}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <svg class="leaf" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M12 2.5C8 8 5 11.5 5 15a7 7 0 0 0 14 0c0-3.5-3-7-7-12.5z"/><path class="b" d="M9 15.5a3 3 0 0 0 3 3"/></svg>
-      <h1>Building Health Leaderboard</h1>
+<header class="top">
+  <div class="top-in">
+    <div class="logo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#8ec5f5" stroke="#111" stroke-width="4"/><path d="M32 14c-6 9-11 14-11 21a11 11 0 0 0 22 0c0-7-5-12-11-21z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/></svg>
+      <h1><span class="wm">building health</span><span class="lb">leaderboard</span></h1>
     </div>
-    <p class="range" id="range"></p>
-  </header>
-
-  <div class="controls">
-    <div class="seg" role="group" aria-label="Time period" id="periods">
+    <nav class="nav" id="periods" aria-label="Time period">
       <button type="button" data-days="7" aria-pressed="false">7 days</button>
       <button type="button" data-days="30" aria-pressed="false">30 days</button>
       <button type="button" data-days="0" aria-pressed="true">All time</button>
-    </div>
+    </nav>
+    <form class="find" id="findform" role="search">
+      <label class="sr" for="q">Find an athlete</label>
+      <input id="q" type="search" placeholder="Find an athlete..." autocomplete="off">
+      <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+    </form>
   </div>
-  <p id="status" role="status"></p>
+</header>
 
-  <section class="totals" id="totals" aria-label="Club totals"></section>
+<section class="banner" aria-label="Current leaders"><div class="track" id="track"></div></section>
 
-  <nav class="tabs" id="tabs" aria-label="Activity"></nav>
+<main class="page"><div class="page-in">
+  <div class="meta">
+    <span id="range"></span>
+    <span class="meta-r"><span id="status" role="status"></span>
 
-  <section class="panel">
-    <div class="chips" id="chips" role="group" aria-label="Ranking"></div>
-    <ol class="board" id="board"></ol>
-  </section>
-
+    </span>
+  </div>
+  <div class="grid" id="grid"></div>
   <section class="notes">
-    <p><b>Overall points:</b> 1 per mile run, 0.5 per mile walked or hiked, 0.25 per mile ridden, and 1 per 10 minutes of anything else, including lifting.</p>
-    <p>Pace boards need at least 3 miles in the period. Fastest run counts single runs of 1 mile or more. Interval workouts that Strava logs without a type count as runs. Names show first name and last initial.</p>
-    <p>Strava records lifting as time only, so the weightlifting board ranks hours and sessions.</p>
+    <p><b>Club points:</b> 1 per mile run, 0.5 per mile walked or hiked, 0.25 per mile ridden, and 1 per 10 minutes of anything else, including lifting.</p>
+    <p>Pace boards need at least 3 miles in the period. Fastest single run counts runs of 1 mile or more. Interval workouts that Strava logs without a type count as runs. Names show first name and last initial.</p>
+    <p>Strava records lifting as time only, so the weightlifting board ranks hours.</p>
   </section>
-</div>
+</div></main>
 
 <script type="text/plain" id="seed">Type,Name,Date,Distance,Pace,Unit,Duration
 Run,Caden K.,2026-11-29,0.00,18:05:29,mi,00:00:09
@@ -371,13 +363,48 @@ function buildBoard(acts,cat,metric){
 }
 /*ENDCORE*/
 
+/*VIEW*/
+const BOARDS=[
+  {id:'pts',cat:'overall',m:'pts',title:'Club points',quote:'Miles and minutes, all counted',tag:'leads the club'},
+  {id:'totals',type:'totals'},
+  {id:'miles',cat:'Run',m:'miles',title:'Most miles run',quote:'Total running distance',tag:'has run the most'},
+  {id:'avg',cat:'Run',m:'avg',title:'Fastest average pace',quote:'Minimum 3 miles in the period',tag:'has the fastest average pace'},
+  {id:'fast',cat:'Run',m:'fast',title:'Fastest single run',quote:'Runs of 1 mile or more',tag:'has the fastest run'},
+  {id:'long',cat:'Run',m:'long',title:'Longest run',quote:'One run, as far as it goes',tag:'has the longest run'},
+  {id:'ride',cat:'Ride',m:'miles',title:'Cycling miles',quote:'Total miles on the bike',tag:'rides the farthest'},
+  {id:'walk',cat:'Walk',m:'miles',title:'Walking miles',quote:'Slow and steady counts',tag:'walks the farthest'},
+  {id:'days',cat:'overall',m:'days',title:'Most active days',quote:'Showing up counts',tag:'shows up the most'},
+  {id:'lift',cat:'Lifting',m:'time',title:'Weightlifting',quote:'Hours under the bar',tag:'lifts the longest',always:true}
+];
+function buildView(acts,asof,days){
+  const win=windowActs(acts,asof,days);
+  const known=['Run','Ride','Walk','Lifting','Other'];
+  const extra=[...new Set(acts.map(a=>a.type))].filter(t=>!known.includes(t)).sort()
+    .map(t=>({id:'t-'+t,cat:t,m:'time',title:t,quote:'Time on the move',tag:'leads '+t.toLowerCase()}));
+  const cards=[],lead=[];
+  for(const b of BOARDS.concat(extra)){
+    if(b.type==='totals'){cards.push({b});continue;}
+    const m=metricsFor(b.cat,true).find(x=>x.id===b.m);
+    if(!m)continue;
+    const rows=buildBoard(win,b.cat,m);
+    if(!rows.length&&!b.always)continue;
+    cards.push({b,rows});
+    if(rows.length){const top=rows.filter(r=>r.rank===1);lead.push(top.map(r=>r.who).join(' & ')+' '+b.tag+' · '+top[0].text);}
+  }
+  return {cards,lead,win};
+}
+/*ENDVIEW*/
+
 /* ---------- UI ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const BASE=[['overall','Overall'],['Run','Running'],['Ride','Cycling'],['Walk','Walking'],['Lifting','Weightlifting']];
-const state={acts:[],asof:0,first:0,cat:'overall',metric:'pts',days:0};
-
-function fmtDay(d){return new Date(d*DAY).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});}
+const state={acts:[],asof:0,first:0,days:0,q:'',open:new Set(),view:null};
+const PAL=['#b8ecd9','#fde1bd','#d3e6ff','#fbd0e0','#e4f2a6','#e2d6fb'];
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length];};
+const STAR='<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>';
+const PERIOD={7:'Last 7 days',30:'Last 30 days',0:'All time'};
+const fmtDay=d=>new Date(d*DAY).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+const fmtLong=d=>new Date(d*DAY).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
 
 function load(text,label){
   const acts=buildActs(text);
@@ -385,59 +412,79 @@ function load(text,label){
   state.acts=acts;
   state.asof=Math.max(...acts.map(a=>a.day));
   state.first=Math.min(...acts.map(a=>a.day));
-  const types=new Set(acts.map(a=>a.type));
-  if(state.cat!=='overall'&&!types.has(state.cat)&&!BASE.some(b=>b[0]===state.cat)){state.cat='overall';}
   const who=new Set(acts.map(a=>a.who)).size;
   $('#status').className='';
-  $('#status').textContent='Showing '+label+': '+plural(acts.length,'activity').replace('activitys','activities')+' from '+plural(who,'athlete')+'.';
+  $('#status').textContent=label+': '+plural(acts.length,'activity').replace('activitys','activities')+' from '+plural(who,'athlete');
   render();
 }
 
-function render(){
-  const {acts,asof,first,days}=state;
-  const inWin=windowActs(acts,asof,days);
-  const start=days?Math.max(first,asof-days+1):first;
-  $('#range').textContent='Strava club activity, '+fmtDay(start)+' to '+fmtDay(asof)+', '+new Date(asof*DAY).getUTCFullYear();
-
-  document.querySelectorAll('#periods button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.days===days)));
-
-  const dist=inWin.reduce((t,a)=>t+a.dist,0),secs=inWin.reduce((t,a)=>t+a.secs,0);
-  const athletes=new Set(inWin.map(a=>a.who)).size;
-  $('#totals').innerHTML=[
-    [athletes,'active athletes'],[dist.toFixed(1),'miles logged'],[fmtDur(secs),'time moving'],[inWin.length,'activities']
-  ].map(t=>'<div class="tot"><b>'+esc(t[0])+'</b><span>'+t[1]+'</span></div>').join('');
-
-  const others=[...new Set(acts.map(a=>a.type))].filter(t=>!BASE.some(b=>b[0]===t)&&t!=='Other').sort();
-  const cats=BASE.concat(others.map(t=>[t,t]));
-  $('#tabs').innerHTML=cats.map(c=>'<button type="button" data-cat="'+esc(c[0])+'" aria-pressed="'+(c[0]===state.cat)+'">'+esc(c[1])+'</button>').join('');
-
-  const hasDist=state.cat!=='overall'&&acts.some(a=>a.type===state.cat&&a.dist>0);
-  const metrics=metricsFor(state.cat,hasDist);
-  if(!metrics.some(m=>m.id===state.metric))state.metric=metrics[0].id;
-  const metric=metrics.find(m=>m.id===state.metric);
-  $('#chips').innerHTML=metrics.map(m=>'<button type="button" data-metric="'+m.id+'" aria-pressed="'+(m.id===state.metric)+'">'+esc(m.label)+'</button>').join('');
-
-  const rows=buildBoard(inWin,state.cat,metric);
-  const board=$('#board');
-  if(!rows.length){
-    const lift=state.cat==='Lifting';
-    board.innerHTML='<li class="empty"><b>'+(lift?'No weightlifting logged yet':'Nothing to rank yet')+'</b>'+
-      (lift?'Strava weight training sessions show up here as soon as they appear in the CSV.':'No one has a qualifying result for this ranking in the selected period.')+'</li>';
+function renderBanner(lead){
+  const track=$('#track');
+  if(!lead.length){
+    track.style.animation='none';
+    track.innerHTML='<div class="grp"><span class="it">'+STAR+'No activities in this period yet</span></div>';
     return;
   }
-  board.innerHTML=rows.map(r=>
-    '<li class="row'+(r.rank<=3?' p'+r.rank:'')+'"><span class="rk">'+r.rank+'</span>'+
-    '<div class="who"><b>'+esc(r.who)+'</b><span class="sub">'+esc(r.sub)+'</span>'+
-    '<div class="bar"><i style="width:'+Math.max(3,Math.round(r.frac*100))+'%"></i></div></div>'+
-    '<span class="val">'+esc(r.text)+'</span></li>').join('');
+  const reps=Math.max(1,Math.ceil(6/lead.length));
+  const items=lead.map(t=>'<span class="it">'+STAR+esc(t)+'</span>').join('').repeat(reps);
+  const chars=lead.join('').length*reps;
+  const secs=Math.min(240,Math.max(24,(chars*22+lead.length*reps*100)/90));
+  track.style.animation='';
+  track.style.setProperty('--dur',Math.round(secs)+'s');
+  track.innerHTML='<div class="grp">'+items+'</div><div class="grp" aria-hidden="true">'+items+'</div>';
+}
+
+function rowHtml(r,q){
+  const hit=q&&r.who.toLowerCase().includes(q);
+  return '<li class="row'+(r.rank===1?' r1':'')+(hit?' hit':'')+'"><span class="n">'+r.rank+'.</span>'+
+    '<span class="av" style="background:'+hue(r.who)+'">'+esc(r.who[0])+'</span>'+
+    '<span class="nm"><b>'+esc(r.who)+'</b><small>'+esc(r.sub)+'</small></span>'+
+    '<span class="vl">'+esc(r.text)+'</span></li>';
+}
+function cardHtml(c,i,win){
+  const sh=['','sh-sky','','sh-hot'][i%4];
+  const b=c.b;
+  if(b.type==='totals'){
+    const dist=win.reduce((t,a)=>t+a.dist,0),secs=win.reduce((t,a)=>t+a.secs,0);
+    const people=new Set(win.map(a=>a.who)).size;
+    const stat=(v,l)=>'<div><b>'+esc(v)+'</b><span>'+l+'</span></div>';
+    return '<article class="card pink '+sh+'"><div class="hd"><h2>Club totals</h2></div><p class="quote">&ldquo;'+PERIOD[state.days]+', everyone together&rdquo;</p>'+
+      '<div class="stats">'+stat(people,'active athletes')+stat(dist.toFixed(1),'miles logged')+stat(fmtDur(secs),'time moving')+stat(win.length,'activities')+'</div></article>';
+  }
+  const rows=c.rows,open=state.open.has(b.id),shown=open?rows:rows.slice(0,5);
+  const q=state.q.trim().toLowerCase();
+  const body=rows.length
+    ?'<ol>'+shown.map(r=>rowHtml(r,q)).join('')+'</ol>'+(rows.length>5?'<button type="button" class="more" data-more="'+esc(b.id)+'">'+(open?'Show top 5':'View all '+rows.length)+'</button>':'')
+    :'<p class="none">No weightlifting logged yet. Strava weight training sessions show up here as soon as they are in the CSV.</p>';
+  return '<article class="card '+sh+'"><div class="hd"><h2>'+esc(b.title)+'</h2>'+(rows.length?'<span class="badge">'+rows.length+'</span>':'')+'</div>'+
+    '<p class="quote">&ldquo;'+esc(b.quote)+'&rdquo;</p>'+body+'</article>';
+}
+function renderCards(){
+  const v=state.view;
+  $('#grid').innerHTML=v.cards.map((c,i)=>cardHtml(c,i,v.win)).join('');
+}
+function render(){
+  const {acts,asof,first,days}=state;
+  const v=buildView(acts,asof,days);
+  state.view=v;
+  const start=days?Math.max(first,asof-days+1):first;
+  $('#range').textContent='Last updated '+fmtLong(asof)+' · '+PERIOD[days]+', '+fmtDay(start)+' to '+fmtDay(asof);
+  document.querySelectorAll('#periods button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.days===days)));
+  renderBanner(v.lead);
+  renderCards();
 }
 
 $('#periods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.days=+b.dataset.days;render();});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.cat=b.dataset.cat;state.metric='';render();});
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.metric=b.dataset.metric;render();});
+$('#grid').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-more]');if(!b)return;
+  const id=b.dataset.more;
+  if(state.open.has(id))state.open.delete(id);else state.open.add(id);
+  renderCards();
+});
+$('#q').addEventListener('input',e=>{state.q=e.target.value;renderCards();});
+$('#findform').addEventListener('submit',e=>e.preventDefault());
 
-
-try{load(document.getElementById('seed').textContent,'the club export');}
+try{load(document.getElementById('seed').textContent,'Club export');}
 catch(err){$('#status').className='err';$('#status').textContent=err.message;}
 </script>
 </body>
